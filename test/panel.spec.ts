@@ -1,5 +1,4 @@
 import { test, expect } from '@grafana/plugin-e2e';
-import * as semver from 'semver';
 
 import { PanelHelper } from './utils';
 
@@ -10,12 +9,7 @@ test.describe('Business Links Panel', () => {
   });
 
   test.describe('Configuration', () => {
-    test('Should add an empty Link Panel', async ({
-      gotoDashboardPage,
-      readProvisionedDashboard,
-      selectors,
-      grafanaVersion,
-    }) => {
+    test('Should add an empty Link Panel', async ({ gotoDashboardPage, readProvisionedDashboard }) => {
       /**
        * Go To Panels dashboard panels-second.json
        * return dashboardPage
@@ -27,26 +21,7 @@ test.describe('Business Links Panel', () => {
        * Add new visualization
        */
       const editPage = await dashboardPage.addPanel();
-
-      /**
-       * Grafana 12.4 opens a new panel with the viz picker open and its toggle
-       * visible. setVisualization clicks that toggle, which closes the picker,
-       * so pick the visualization directly in that case.
-       */
-      const vizPickerTab = editPage.getByGrafanaSelector(selectors.components.Tab.title(selectors.constants.Tab.title));
-      const vizPickerToggle = editPage.getByGrafanaSelector(selectors.components.PanelEditor.toggleVizPicker);
-      if (semver.gte(grafanaVersion, '12.4.0')) {
-        await expect(vizPickerTab).toBeVisible();
-      }
-      if ((await vizPickerTab.isVisible()) && (await vizPickerToggle.isVisible())) {
-        await vizPickerTab.click();
-        await editPage.getByGrafanaSelector(selectors.components.PluginVisualization.item('Business Links')).click();
-        await expect(editPage.getByGrafanaSelector(selectors.components.PanelEditor.OptionsPane.header)).toHaveText(
-          'Business Links'
-        );
-      } else {
-        await editPage.setVisualization('Business Links');
-      }
+      await editPage.setVisualization('Business Links');
       await editPage.setPanelTitle('Business Links Test');
       await editPage.backToDashboard();
 
